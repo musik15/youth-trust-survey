@@ -210,6 +210,11 @@ h2:focus {
   white-space: nowrap;
   opacity: 0.85;
 }
+/* Hover: the letter is swapped for a code glyph in the brand colour for a moment. */
+.glyph.hot {
+  color: var(--brand);
+  opacity: 1;
+}
 
 /* ---------- The glowing deck ---------- */
 .deck {
