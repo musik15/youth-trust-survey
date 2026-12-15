@@ -189,6 +189,7 @@ export default function App() {
         <div style={{ width: `${pct}%` }} />
       </div>
       <div className="top">
+        <a className="top-link" href="#/my">{t("plat.nav.make")}</a>
         <LangSwitch />
         <ThemeToggle />
       </div>

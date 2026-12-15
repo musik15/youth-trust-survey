@@ -14,6 +14,13 @@ beforeAll(async () => {
   db = new PGlite();
   // Supabase already has these roles; a plain Postgres does not.
   await db.exec("create role anon nologin; create role authenticated nologin;");
+  // Supabase hands new tables and functions in "public" to these roles by default; the schema must take that away.
+  await db.exec(`
+    grant usage on schema public to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on functions to anon, authenticated;
+    alter default privileges in schema public grant all on sequences to anon, authenticated;
+  `);
   await db.exec(schema);
 }, 60000);
 afterAll(() => db.close());

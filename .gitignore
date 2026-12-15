@@ -5,3 +5,4 @@ dist
 __pycache__
 *.xlsx
 responses.csv
+.DS_Store

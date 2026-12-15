@@ -79,6 +79,47 @@ was translated into Russian and Kazakh and the language is saved in `lang`.
 Back up the data now and then (export the CSV). On Supabase's free plan a project with no activity for a week may be
 paused; your data stays, and you resume it from the dashboard.
 
+## Survey platform: anyone can make their own survey
+
+Besides the course survey (the home page), the site is a small survey platform. People sign up with e-mail and password,
+build a survey from three question types (scale 1-5, one choice, several choices), share the link and watch the answers.
+
+| Address (after `#`) | Who | What |
+|---|---|---|
+| `/login`, `/signup` | everyone | sign in / create an account |
+| `/my` | signed in | your surveys |
+| `/my/new`, `/my/<id>/edit` | signed in | the survey builder |
+| `/my/<id>` | the owner | link, publish/close, public results switch, charts per question, CSV download, delete |
+| `/s/<code>` | anyone with the link | answer the survey (no account needed) |
+| `/s/<code>/results` | anyone, if the owner allows | public totals |
+
+### Set it up (once, in addition to the steps above)
+
+1. Supabase > SQL Editor: run `supabase/schema.sql`, then **`supabase/platform.sql`** (the order matters).
+2. Supabase > Authentication > Sign In / Providers > Email: switch **Confirm email off** (otherwise every new user needs a
+   mail, and Supabase's built-in mail sender allows only a few per hour). Without a mail service there is no password reset.
+3. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` (or the host's settings), as before.
+
+### Try it without Supabase
+
+```bash
+npm run dev:local
+```
+
+Starts the site plus a stand-in for Supabase on your computer (the real SQL files run on PostgreSQL in memory).
+Sign in as `demo@example.com` / `demo1234` to see a survey with 14 answers, or create your own account.
+Everything is lost when you stop it.
+
+### Rules and privacy
+
+- All access goes through database functions; the tables themselves are closed to the public key. Answers are saved **without
+  the user id and without any IP address**; the owner sees only totals and the anonymous rows in the CSV.
+- Questions are locked after the first answer (otherwise the answers would no longer match the questions).
+  The title and description can still be changed.
+- Public results show only when the owner allows it, the survey is open or closed (not a draft) and at least 5 people answered.
+- Limits: 20 surveys per account, 30 questions per survey, 2-12 options per list question, CSV of the newest 10 000 answers.
+- The CSV neutralises cells that start with `=`, `+`, `-` or `@`, so opening it in Excel cannot run a formula.
+
 ## Save answers to Google Sheets (alternative)
 
 Used only when the Supabase variables are empty and `VITE_ENDPOINT` is set.
@@ -108,14 +149,19 @@ src/
   data/survey.js           ids and canonical values (texts are in i18n)
   i18n/                    en.js, ru.js, kk.js + provider (a test checks that all three match)
   lib/scores.js            indexes, histogram bins, percentiles
-  lib/api.js               saves answers and reads aggregates: Supabase, Apps Script or demo data
+  lib/api.js               course survey: saves answers and reads aggregates (Supabase, Apps Script or demo data)
+  lib/platform.js, auth.js, router.js, csv.js   survey platform: RPC calls, sign-in, hash routes, CSV export
+  pages/                   AuthPage, Dashboard, Editor, Manage, ResultsPage, Take
+  Root.jsx                 chooses the page from the address
   lib/shareCard.js         canvas drawing of the share image
   lib/commentFilter.js     open-comment filter (+ tests)
   components/              Results, ScrambleText, Typewriter, Deck, LikertScale, ChoiceList, LangSwitch, ThemeToggle
 supabase/
   schema.sql               table, permissions, comment filter, get_aggregate(), analysis view: run once in Supabase
   analysis.sql             ten ready-made queries for tables and statistics
-  schema.test.js           runs both files on PostgreSQL (PGlite) with the public role and checks the rules
+  platform.sql             survey platform: tables, permissions and functions (run after schema.sql)
+  schema.test.js, platform.test.js   run the SQL on PostgreSQL (PGlite) with the public/signed-in roles and check the rules
+  local-server.mjs         `npm run dev:local`: local stand-in for Supabase with demo data
 analysis/
   make_tables.py           CSV from Supabase -> Excel workbook with the tables
 server/
@@ -125,6 +171,9 @@ server/
 
 ## Notes
 
+- The Russian and Kazakh texts of the platform are machine translations: have a native speaker read them.
+- The platform was tested in a browser (Playwright) against the local stand-in, not against supabase.com. After setup, create an
+  account and one survey there and answer it once.
 - The Supabase part was tested against PostgreSQL itself (PGlite runs the real engine in Node) with the public role, and the
   website was run in a browser against a local stand-in for Supabase's REST API on top of that database. It was not tested
   against supabase.com: do one real test submission after setting it up.

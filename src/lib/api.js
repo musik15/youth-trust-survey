@@ -2,13 +2,12 @@
 //   1. Supabase (recommended): VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. See supabase/schema.sql.
 //   2. Google Apps Script:     VITE_ENDPOINT. See server/Code.gs.
 //   3. Test mode:              nothing set. Answers are only printed to the console and the results page uses demo data.
+import { HAS_SUPABASE, SUPABASE_URL, keyHeaders } from "./backend.js";
 import { demoAggregate } from "./demoData.js";
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || "").trim().replace(/\/+$/, "");
-const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
 export const ENDPOINT = (import.meta.env.VITE_ENDPOINT || "").trim();
 
-export const PROVIDER = SUPABASE_URL && SUPABASE_KEY ? "supabase" : ENDPOINT ? "sheets" : "demo";
+export const PROVIDER = HAS_SUPABASE ? "supabase" : ENDPOINT ? "sheets" : "demo";
 export const IS_DEMO = PROVIDER === "demo";
 
 const Q_IDS = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11"];
@@ -21,13 +20,6 @@ export function toRow(p) {
   return row;
 }
 
-function supabaseHeaders(extra = {}) {
-  const h = { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...extra };
-  // Legacy anon keys are JWTs and go in Authorization too; the newer "publishable" keys only use the apikey header.
-  if (SUPABASE_KEY.startsWith("eyJ")) h.Authorization = `Bearer ${SUPABASE_KEY}`;
-  return h;
-}
-
 export async function submitSurvey(payload) {
   if (PROVIDER === "demo") {
     console.info("[survey] Test mode (no backend configured). Payload:", payload);
@@ -37,7 +29,7 @@ export async function submitSurvey(payload) {
     // return=minimal: the public key is not allowed to read rows back, and does not need to.
     const res = await fetch(`${SUPABASE_URL}/rest/v1/responses`, {
       method: "POST",
-      headers: supabaseHeaders({ Prefer: "return=minimal" }),
+      headers: { ...keyHeaders(), Prefer: "return=minimal" },
       body: JSON.stringify(toRow(payload)),
     });
     if (!res.ok) throw new Error(`Supabase answered ${res.status}`);
@@ -64,7 +56,7 @@ export async function fetchAggregate() {
       PROVIDER === "supabase"
         ? await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_aggregate`, {
             method: "POST",
-            headers: supabaseHeaders(),
+            headers: keyHeaders(),
             body: "{}",
             signal: ctrl.signal,
           })
