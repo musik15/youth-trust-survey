@@ -1,33 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useReducedMotion } from "../lib/hooks.js";
 
 const GLYPHS = "{}()<>/\\=+*;:#_[]&%";
 const rand = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
-const HOVER_REACH = 2; // letters on each side of the pointer that react
-const HOVER_STAGGER = 45; // ms between the letter under the pointer and each neighbour
-const HOVER_TIME = 260; // ms a letter flickers before it turns back
-
-// On load every character resolves from left to right. Until its turn, a few characters
-// ahead of the cursor flicker through code-like glyphs. After that, moving the mouse over the
-// text makes the letters under the pointer (and a few neighbours) flicker the same way for a
-// moment and settle back. The final text is always rendered (hidden) so the layout never shifts,
-// and screen readers get the real text.
+// Every character resolves from left to right. Until its turn, a few characters
+// ahead of the cursor flicker through code-like glyphs. The final text is always
+// rendered (hidden) so the layout never shifts, and screen readers get the real text.
 export default function ScrambleText({ text, delay = 0, perChar = 55, window: win = 3 }) {
   const reduced = useReducedMotion();
   const chars = Array.from(text);
   const [state, setState] = useState(() => ({ done: reduced ? chars.length : 0, glyphs: {} }));
-  const [hot, setHot] = useState({}); // index -> glyph shown on hover
-  const settled = useRef(reduced);
-  const active = useRef(new Map()); // index -> { from, until }
-  const timer = useRef(0);
 
   useEffect(() => {
-    settled.current = reduced;
-    active.current.clear();
-    clearInterval(timer.current);
-    timer.current = 0;
-    setHot({});
     if (reduced) {
       setState({ done: chars.length, glyphs: {} });
       return;
@@ -47,47 +32,12 @@ export default function ScrambleText({ text, delay = 0, perChar = 55, window: wi
         setState({ done, glyphs });
       }
       if (done < chars.length) raf = requestAnimationFrame(tick);
-      else {
-        setState({ done: chars.length, glyphs: {} });
-        settled.current = true;
-      }
+      else setState({ done: chars.length, glyphs: {} });
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearInterval(timer.current);
-      timer.current = 0;
-      active.current.clear();
-    };
+    return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, delay, perChar, win, reduced]);
-
-  // Runs only while some letter is flickering.
-  const step = () => {
-    const now = performance.now();
-    const next = {};
-    for (const [i, { from, until }] of active.current) {
-      if (now >= until) active.current.delete(i);
-      else if (now >= from) next[i] = rand();
-    }
-    setHot(next);
-    if (!active.current.size) {
-      clearInterval(timer.current);
-      timer.current = 0;
-    }
-  };
-
-  const poke = (i) => {
-    if (reduced || !settled.current) return;
-    const now = performance.now();
-    for (let o = -HOVER_REACH; o <= HOVER_REACH; o++) {
-      const j = i + o;
-      if (j < 0 || j >= chars.length || chars[j] === " ") continue;
-      const from = now + Math.abs(o) * HOVER_STAGGER;
-      active.current.set(j, { from, until: from + HOVER_TIME });
-    }
-    if (!timer.current) timer.current = setInterval(step, 55);
-  };
 
   return (
     <span className="scramble">
@@ -96,11 +46,11 @@ export default function ScrambleText({ text, delay = 0, perChar = 55, window: wi
         {chars.map((c, i) => {
           if (c === " ") return " ";
           const resolved = i < state.done;
-          const glyph = !resolved ? state.glyphs[i] : hot[i];
+          const glyph = !resolved ? state.glyphs[i] : null;
           return (
-            <span className="slot" key={i} onPointerEnter={(e) => e.pointerType === "mouse" && poke(i)}>
-              <span className={resolved && !hot[i] ? "ghost on" : "ghost"}>{c}</span>
-              {glyph && <span className={hot[i] ? "glyph hot" : "glyph"}>{glyph}</span>}
+            <span className="slot" key={i}>
+              <span className={resolved ? "ghost on" : "ghost"}>{c}</span>
+              {glyph && <span className="glyph">{glyph}</span>}
             </span>
           );
         })}
