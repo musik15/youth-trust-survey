@@ -1,7 +1,7 @@
 import LangSwitch from "../components/LangSwitch.jsx";
 import ScrambleText from "../components/ScrambleText.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
-import { GITHUB, PROJECTS } from "../data/portfolio.js";
+import { GITHUB, REPO, STACK } from "../data/portfolio.js";
 import { useI18n } from "../i18n/index.jsx";
 import { useReducedMotion } from "../lib/hooks.js";
 
@@ -11,27 +11,30 @@ const Arrow = () => (
   </svg>
 );
 
-// The home page: who I am, what I built, and a way to try the survey platform.
-// Survey links (#/s/<code>) open the survey directly, so this page is only the front door.
+const STEPS = ["build", "share", "watch"];
+const POINTS = ["anon", "export", "public", "langs"];
+
+// The home page of the survey platform. Survey links (#/s/<code>) open the survey directly,
+// so this page is only the front door.
 export default function Landing() {
   const { t } = useI18n();
   const reduced = useReducedMotion();
-  const toProjects = () => {
-    const el = document.getElementById("projects");
+  const toHow = () => {
+    const el = document.getElementById("how");
     if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
   return (
     <>
       <div className="top">
-        <a className="top-link" href="#/my">{t("plat.nav.make")}</a>
+        <a className="top-link" href="#/login">{t("plat.nav.signIn")}</a>
         <LangSwitch />
         <ThemeToggle />
       </div>
 
       <main className="land">
         <section className="land-hero">
-          <p className="eyebrow">{t("land.role")}</p>
+          <p className="eyebrow">{t("land.eyebrow")}</p>
           <h1 className="head land-head">
             <span className="line l1">
               <ScrambleText text={t("land.head1")} perChar={50} />
@@ -45,46 +48,46 @@ export default function Landing() {
             <a className="cta round" href="#/my">
               {t("land.cta")} <Arrow />
             </a>
-            <button type="button" className="p-btn big" onClick={toProjects}>
-              {t("land.seeProjects")}
+            <button type="button" className="p-btn big" onClick={toHow}>
+              {t("land.how")}
             </button>
           </div>
         </section>
 
-        <section className="land-section" id="projects" aria-labelledby="projects-title">
-          <h2 id="projects-title" className="land-h2">{t("land.projects")}</h2>
-          <div className="land-grid">
-            {PROJECTS.map((p, i) => (
-              <article key={p.id} className={p.featured ? "land-card featured" : "land-card"} style={{ "--i": i }}>
-                <div className="land-card-top">
-                  <span className={`land-tag ${p.status}`}>{t(`land.status.${p.status}`)}</span>
-                </div>
-                <h3>{t(`land.p.${p.id}.name`)}</h3>
-                <p>{t(`land.p.${p.id}.text`)}</p>
-                {p.stack.length > 0 && (
-                  <ul className="land-stack" aria-label={t("land.stack")}>
-                    {p.stack.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                )}
-                {p.links.length > 0 && (
-                  <div className="land-links">
-                    {p.links.map((l) => (
-                      <a
-                        key={l.key}
-                        className={l.primary ? "p-btn primary" : "p-btn"}
-                        href={l.href}
-                        {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      >
-                        {t(`land.link.${l.key}`)}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
+        <section className="land-section" id="how" aria-labelledby="how-title">
+          <h2 id="how-title" className="land-h2">{t("land.howTitle")}</h2>
+          <ol className="land-steps">
+            {STEPS.map((s, i) => (
+              <li key={s} className="land-card" style={{ "--i": i }}>
+                <span className="qn" aria-hidden="true">{i + 1}</span>
+                <h3>{t(`land.steps.${s}.title`)}</h3>
+                <p>{t(`land.steps.${s}.text`)}</p>
+              </li>
             ))}
-          </div>
+          </ol>
+        </section>
+
+        <section className="land-section" aria-labelledby="why-title">
+          <h2 id="why-title" className="land-h2">{t("land.whyTitle")}</h2>
+          <ul className="land-points">
+            {POINTS.map((p) => (
+              <li key={p}>
+                <h3>{t(`land.points.${p}.title`)}</h3>
+                <p>{t(`land.points.${p}.text`)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="land-section" aria-labelledby="case-title">
+          <article className="land-card featured">
+            <span className="land-tag live">{t("land.case.tag")}</span>
+            <h2 id="case-title" className="land-h3">{t("land.case.title")}</h2>
+            <p>{t("land.case.text")}</p>
+            <div className="land-links">
+              <a className="p-btn primary" href="#/youth-trust">{t("land.case.cta")}</a>
+            </div>
+          </article>
         </section>
 
         <section className="land-band">
@@ -93,6 +96,22 @@ export default function Landing() {
           <a className="cta round" href="#/my">
             {t("land.cta")} <Arrow />
           </a>
+        </section>
+
+        <section className="land-about" aria-labelledby="about-title">
+          <h2 id="about-title" className="land-h3">{t("land.about.title")}</h2>
+          <p>{t("land.about.text")}</p>
+          <ul className="land-stack" aria-label={t("land.about.stack")}>
+            {STACK.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <p className="land-also">
+            <strong>TeamUp</strong> {t("land.about.teamup")}
+          </p>
+          <div className="land-links">
+            <a className="p-btn" href={REPO} target="_blank" rel="noopener noreferrer">{t("land.about.code")}</a>
+          </div>
         </section>
 
         <footer className="land-foot">

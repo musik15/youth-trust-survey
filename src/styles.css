@@ -1407,3 +1407,70 @@ fieldset.p-card {
     font-size: clamp(30px, 8vw, 44px);
   }
 }
+
+/* ---------- Landing: product sections ---------- */
+.land-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.land-steps .land-card .qn {
+  align-self: flex-start;
+}
+.land-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+}
+.land-points h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--head);
+}
+.land-points p {
+  margin: 0;
+  color: var(--muted);
+}
+.land-h3 {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 32px);
+  letter-spacing: -0.015em;
+  color: var(--head);
+}
+.land-section .land-card.featured {
+  gap: 14px;
+}
+.land-about {
+  margin-top: clamp(56px, 10vh, 100px);
+  max-width: 680px;
+}
+.land-about p {
+  margin: 10px 0 0;
+}
+.land-about .land-stack {
+  margin: 16px 0 0;
+}
+.land-about .land-also {
+  color: var(--muted);
+}
+.land-about .land-also strong {
+  color: var(--head);
+}
+.land-about .land-links {
+  padding-top: 16px;
+}
+@media (max-width: 760px) {
+  .land-steps,
+  .land-points {
+    grid-template-columns: 1fr;
+  }
+}
+.land-card > .land-tag {
+  align-self: flex-start;
+}
