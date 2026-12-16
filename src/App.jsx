@@ -143,7 +143,7 @@ export default function App() {
         ],
       });
       const file = new File([blob], "my-results.png", { type: "image/png" });
-      const url = window.location.origin + window.location.pathname;
+      const url = window.location.origin + window.location.pathname + "#/youth-trust";
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: `${t("results.shareText", { trust: formatScore(scores.trust, lang) })} ${url}` });
       } else {
@@ -189,6 +189,7 @@ export default function App() {
         <div style={{ width: `${pct}%` }} />
       </div>
       <div className="top">
+        <a className="top-link" href="#/">Musik</a>
         <a className="top-link" href="#/my">{t("plat.nav.make")}</a>
         <LangSwitch />
         <ThemeToggle />

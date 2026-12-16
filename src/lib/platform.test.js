@@ -6,6 +6,8 @@ describe("parseHash", () => {
   it.each([
     ["", { name: "home" }],
     ["#/", { name: "home" }],
+    ["#/youth-trust", { name: "course" }],
+    ["#/youth-trust/", { name: "course" }],
     ["#/login", { name: "auth", mode: "login" }],
     ["#/signup", { name: "auth", mode: "signup" }],
     ["#/my", { name: "dashboard" }],

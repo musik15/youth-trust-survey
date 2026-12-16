@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import http from "node:http";
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 
 const PORT = Number(process.env.PORT || 54321);
@@ -228,8 +228,7 @@ async function seed() {
 }
 
 function startVite() {
-  const require = createRequire(import.meta.url);
-  const vite = require.resolve("vite/bin/vite.js");
+  const vite = fileURLToPath(new URL("../node_modules/vite/bin/vite.js", import.meta.url));
   const child = spawn(process.execPath, [vite, ...process.argv.slice(2).filter((a) => a !== "--no-vite")], {
     stdio: "inherit",
     env: { ...process.env, VITE_SUPABASE_URL: `http://localhost:${PORT}`, VITE_SUPABASE_ANON_KEY: "local-demo-key" },

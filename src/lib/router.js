@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 // Hash routes (#/my, #/s/abc123), so the site works on any static host without server rewrites.
-//   ""                 the course survey (home)
+//   ""                 the portfolio landing page (home)
+//   #/youth-trust      the political science course survey
 //   #/login, #/signup  sign in, create an account
 //   #/my               my surveys
 //   #/my/new           new survey
@@ -24,6 +25,7 @@ export function parseHash(hash) {
     });
   const [a, b, c] = parts;
   if (!a) return { name: "home" };
+  if (a === "youth-trust" && !b) return { name: "course" };
   if (a === "login" || a === "signup") return { name: "auth", mode: a };
   if (a === "my") {
     if (!b) return { name: "dashboard" };

@@ -1,4 +1,5 @@
 import App from "./App.jsx";
+import Landing from "./pages/Landing.jsx";
 import { useRoute } from "./lib/router.js";
 import AuthPage from "./pages/AuthPage.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -8,11 +9,13 @@ import ResultsPage from "./pages/ResultsPage.jsx";
 import Take from "./pages/Take.jsx";
 import PlatShell from "./components/PlatShell.jsx";
 
-// Home is the course survey; everything else is the survey platform.
+// Home is the portfolio page, the course survey has its own address, everything else is the survey platform.
 export default function Root() {
   const route = useRoute();
   switch (route.name) {
     case "home":
+      return <Landing />;
+    case "course":
       return <App />;
     case "auth":
       return <AuthPage key={route.mode} mode={route.mode} />;

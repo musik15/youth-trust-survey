@@ -1,3 +1,6 @@
+# Publishes the site to GitHub Pages on every push to main.
+# One-time setup: repository Settings > Pages > Source: "GitHub Actions";
+# Settings > Secrets and variables > Actions > Variables: VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
 name: Deploy to GitHub Pages
 on:
   push:

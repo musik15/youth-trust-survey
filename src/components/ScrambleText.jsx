@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../lib/hooks.js";
 
 const GLYPHS = "{}()<>/\\=+*;:#_[]&%";
@@ -16,6 +16,20 @@ const HOVER_TIME = 260; // ms a letter flickers before it turns back
 export default function ScrambleText({ text, delay = 0, perChar = 55, window: win = 3 }) {
   const reduced = useReducedMotion();
   const chars = Array.from(text);
+  // Letters are grouped into words so a line never breaks in the middle of a word.
+  const words = [];
+  chars.forEach((c, i) => {
+    if (c === " ") {
+      words.push(null);
+    } else {
+      if (words.length === 0 || words[words.length - 1] === null) words.push([]);
+      words[words.length - 1].push({ c, i });
+    }
+  });
+  const groups = [];
+  words.forEach((w) => {
+    if (w) groups.push(w);
+  });
   const [state, setState] = useState(() => ({ done: reduced ? chars.length : 0, glyphs: {} }));
   const [hot, setHot] = useState({}); // index -> glyph shown on hover
   const settled = useRef(reduced);
@@ -93,17 +107,23 @@ export default function ScrambleText({ text, delay = 0, perChar = 55, window: wi
     <span className="scramble">
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
-        {chars.map((c, i) => {
-          if (c === " ") return " ";
-          const resolved = i < state.done;
-          const glyph = !resolved ? state.glyphs[i] : hot[i];
-          return (
-            <span className="slot" key={i} onPointerEnter={(e) => e.pointerType === "mouse" && poke(i)}>
-              <span className={resolved && !hot[i] ? "ghost on" : "ghost"}>{c}</span>
-              {glyph && <span className={hot[i] ? "glyph hot" : "glyph"}>{glyph}</span>}
-            </span>
-          );
-        })}
+        {groups.map((w, wi) => (
+          <Fragment key={wi}>
+          <span className="word">
+            {w.map(({ c, i }) => {
+              const resolved = i < state.done;
+              const glyph = !resolved ? state.glyphs[i] : hot[i];
+              return (
+                <span className="slot" key={i} onPointerEnter={(e) => e.pointerType === "mouse" && poke(i)}>
+                  <span className={resolved && !hot[i] ? "ghost on" : "ghost"}>{c}</span>
+                  {glyph && <span className={hot[i] ? "glyph hot" : "glyph"}>{glyph}</span>}
+                </span>
+              );
+            })}
+          </span>
+          {wi < groups.length - 1 ? " " : ""}
+          </Fragment>
+        ))}
       </span>
     </span>
   );

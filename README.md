@@ -86,12 +86,19 @@ build a survey from three question types (scale 1-5, one choice, several choices
 
 | Address (after `#`) | Who | What |
 |---|---|---|
+| (empty) | everyone | the portfolio landing page |
+| `/youth-trust` | everyone | the political science course survey (the original questionnaire) |
 | `/login`, `/signup` | everyone | sign in / create an account |
 | `/my` | signed in | your surveys |
 | `/my/new`, `/my/<id>/edit` | signed in | the survey builder |
 | `/my/<id>` | the owner | link, publish/close, public results switch, charts per question, CSV download, delete |
 | `/s/<code>` | anyone with the link | answer the survey (no account needed) |
 | `/s/<code>/results` | anyone, if the owner allows | public totals |
+
+### The landing page
+
+The home page is a portfolio page. Its projects are listed in `src/data/portfolio.js` (order, status, technologies, links);
+their texts are in `src/i18n/*.js` under `land`. Links to surveys (`#/s/<code>`) open the survey directly.
 
 ### Set it up (once, in addition to the steps above)
 
@@ -151,8 +158,9 @@ src/
   lib/scores.js            indexes, histogram bins, percentiles
   lib/api.js               course survey: saves answers and reads aggregates (Supabase, Apps Script or demo data)
   lib/platform.js, auth.js, router.js, csv.js   survey platform: RPC calls, sign-in, hash routes, CSV export
-  pages/                   AuthPage, Dashboard, Editor, Manage, ResultsPage, Take
+  pages/                   Landing, AuthPage, Dashboard, Editor, Manage, ResultsPage, Take
   Root.jsx                 chooses the page from the address
+  data/portfolio.js        projects shown on the landing page
   lib/shareCard.js         canvas drawing of the share image
   lib/commentFilter.js     open-comment filter (+ tests)
   components/              Results, ScrambleText, Typewriter, Deck, LikertScale, ChoiceList, LangSwitch, ThemeToggle

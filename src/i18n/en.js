@@ -83,8 +83,40 @@ export default {
   },
   theme: { toLight: "Switch to light theme", toDark: "Switch to dark theme" },
   langLabel: "Language",
+  land: {
+    role: "IT student",
+    head1: "Hi, I'm Musik.",
+    head2: "I build useful things.",
+    intro: "I build web apps from end to end: the interface, the database and the analysis of the data. Below are my projects. The first one is this very site, and you can try it right now.",
+    cta: "Create a survey",
+    seeProjects: "See projects",
+    projects: "Projects",
+    stack: "Technologies",
+    status: { live: "Live: this site", course: "Course project", prototype: "Prototype", idea: "Idea" },
+    link: { try: "Try it", code: "Code on GitHub", take: "Take the survey" },
+    p: {
+      platform: {
+        name: "Survey platform",
+        text: "Anyone can sign up, build a survey, share the link and watch the answers arrive as charts. Answers are anonymous, results can be public, and every survey exports to CSV.",
+      },
+      trust: {
+        name: "Young people and public trust",
+        text: "A political science study of how young people see public institutions: eleven indirect questions, a live results page and tables ready for analysis in Excel.",
+      },
+      teamup: {
+        name: "TeamUp",
+        text: "A student platform for finding teammates: publish a project with the skills you need and others join in one click. 81% of the 16 students I interviewed would use it. The hardest problem is verifying skills.",
+      },
+      doomscroll: {
+        name: "Reply without scrolling",
+        text: "A mobile app for iOS and Android to answer Instagram messages without being pulled into Reels.",
+      },
+    },
+    bandTitle: "Need to ask people something?",
+    bandText: "Make a survey in a minute and send the link. People answer without an account, and you see the charts as the answers come in.",
+  },
   plat: {
-    nav: { make: "Create a survey", my: "My surveys", signIn: "Sign in", signOut: "Sign out", home: "Home" },
+    nav: { make: "Create a survey", my: "My surveys", signIn: "Sign in", signOut: "Sign out", home: "Musik" },
     setup: {
       title: "Surveys need a database",
       text: "Connect Supabase to create and answer your own surveys: see the README, set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then restart.",
