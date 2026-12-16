@@ -7,8 +7,10 @@ import { navigate } from "../lib/router.js";
 
 const TYPES = ["scale", "single", "multi"];
 let seq = 0;
-const blank = (type) => ({ key: ++seq, type, text: "", optionsText: "", required: true });
-const linesOf = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const blank = (type) => ({ key: ++seq, type, text: "", options: type === "scale" ? [] : ["", ""], required: true });
+// Empty rows are ignored, so people can leave a spare row without an error.
+const cleanOptions = (options) => options.map((x) => x.trim()).filter(Boolean);
+const padOptions = (options) => (options.length >= 2 ? options : [...options, ...Array(2 - options.length).fill("")]);
 
 // Returns an error code (see plat.errors) or "".
 function check(title, questions, publish) {
@@ -19,7 +21,7 @@ function check(title, questions, publish) {
     const text = q.text.trim();
     if (text.length < 3 || text.length > 300) return "invalid_question_text";
     if (q.type !== "scale") {
-      const opts = linesOf(q.optionsText);
+      const opts = cleanOptions(q.options);
       if (opts.length < 2 || opts.length > 12 || opts.some((o) => o.length > 80)) return "invalid_options";
       if (new Set(opts).size !== opts.length) return "duplicate_options";
     }
@@ -43,12 +45,25 @@ export default function Editor({ id }) {
     if (!data) return;
     setTitle(data.title);
     setDescription(data.description || "");
-    setQuestions(data.questions.map((q) => ({ key: ++seq, type: q.type, text: q.text, optionsText: (q.options || []).join("\n"), required: q.required })));
+    setQuestions(data.questions.map((q) => ({ key: ++seq, type: q.type, text: q.text, options: q.type === "scale" ? [] : padOptions(q.options || []), required: q.required })));
     setLocked(data.responses > 0);
     setMeta({ status: data.status, public_results: data.public_results });
   }, [data]);
 
   const update = (key, patch) => setQuestions((qs) => qs.map((q) => (q.key === key ? { ...q, ...patch } : q)));
+  const setOption = (key, j, value) =>
+    setQuestions((qs) => qs.map((q) => (q.key === key ? { ...q, options: q.options.map((o, k) => (k === j ? value : o)) } : q)));
+  const addOption = (key, focus = true) => {
+    setQuestions((qs) => qs.map((q) => (q.key === key && q.options.length < 12 ? { ...q, options: [...q.options, ""] } : q)));
+    if (focus) {
+      setTimeout(() => {
+        const rows = document.querySelectorAll(`[data-opts="${key}"] input`);
+        if (rows.length) rows[rows.length - 1].focus();
+      }, 0);
+    }
+  };
+  const removeOption = (key, j) =>
+    setQuestions((qs) => qs.map((q) => (q.key === key && q.options.length > 2 ? { ...q, options: q.options.filter((_, k) => k !== j) } : q)));
   const move = (index, d) =>
     setQuestions((qs) => {
       const a = qs.slice();
@@ -67,7 +82,7 @@ export default function Editor({ id }) {
       const payload = questions.map((q) => ({
         type: q.type,
         text: q.text.trim(),
-        options: q.type === "scale" ? null : linesOf(q.optionsText),
+        options: q.type === "scale" ? null : cleanOptions(q.options),
         required: q.required,
       }));
       const s = await api.save({ id, title: title.trim(), description: description.trim(), questions: payload });
@@ -115,7 +130,7 @@ export default function Editor({ id }) {
             <fieldset className="p-card q-edit" key={q.key} disabled={locked}>
               <div className="q-top">
                 <span className="qn">{i + 1}</span>
-                <span className="q-type">{t(`plat.types.${q.type}`)}</span>
+                <span className="q-type" title={t("plat.edit.qType")}>{t(`plat.types.${q.type}`)}</span>
                 <span className="grow" />
                 {!locked && (
                   <>
@@ -125,16 +140,46 @@ export default function Editor({ id }) {
                   </>
                 )}
               </div>
+              <p className="q-hint">{t(`plat.edit.typeHint.${q.type}`)}</p>
               <label className="p-field">
                 <span>{t("plat.edit.qText")}</span>
                 <input value={q.text} maxLength={300} placeholder={t("plat.edit.qPh")} onChange={(e) => update(q.key, { text: e.target.value })} />
               </label>
               {q.type !== "scale" && (
-                <label className="p-field">
+                <div className="p-field" role="group" aria-label={t("plat.edit.options")}>
                   <span>{t("plat.edit.options")}</span>
-                  <textarea rows={4} value={q.optionsText} placeholder={t("plat.edit.optionsPh")} onChange={(e) => update(q.key, { optionsText: e.target.value })} />
-                  <small>{t("plat.edit.optionsHint")}</small>
-                </label>
+                  <ul className="opt-list" data-opts={q.key}>
+                    {q.options.map((o, j) => (
+                      <li className="opt-row" key={j}>
+                        <span className={`opt-mark ${q.type}`} aria-hidden="true" />
+                        <input
+                          value={o}
+                          maxLength={80}
+                          placeholder={t("plat.edit.optionPh", { n: j + 1 })}
+                          aria-label={t("plat.edit.optionPh", { n: j + 1 })}
+                          onChange={(e) => setOption(q.key, j, e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault(); // Enter adds the next option instead of saving the form
+                              if (j === q.options.length - 1 && o.trim()) addOption(q.key);
+                              else {
+                                const rows = e.currentTarget.closest("ul").querySelectorAll("input");
+                                if (rows[j + 1]) rows[j + 1].focus();
+                              }
+                            }
+                          }}
+                        />
+                        {!locked && (
+                          <button type="button" className="icon-sm danger" disabled={q.options.length <= 2} onClick={() => removeOption(q.key, j)} aria-label={t("plat.edit.removeOption")} title={t("plat.edit.removeOption")}>×</button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {!locked && q.options.length < 12 && (
+                    <button type="button" className="p-link add-opt" onClick={() => addOption(q.key)}>{t("plat.edit.addOption")}</button>
+                  )}
+                  <small>{t("plat.edit.optionsHint", { kind: t(`plat.edit.kind.${q.type}`) })}</small>
+                </div>
               )}
               <label className="p-check">
                 <input type="checkbox" checked={q.required} onChange={(e) => update(q.key, { required: e.target.checked })} />

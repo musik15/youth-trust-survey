@@ -1474,3 +1474,49 @@ fieldset.p-card {
 .land-card > .land-tag {
   align-self: flex-start;
 }
+
+/* ---------- Editor: answer options as separate rows ---------- */
+.q-type {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--head);
+  font-size: 14px;
+  font-weight: 650;
+}
+.q-hint {
+  margin: -2px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.opt-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-row input {
+  flex: 1;
+  min-width: 0;
+}
+.opt-mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--muted);
+}
+.opt-mark.single {
+  border-radius: 50%;
+}
+.opt-mark.multi {
+  border-radius: 5px;
+}
+.add-opt {
+  padding-left: 0;
+}
