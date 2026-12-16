@@ -3,6 +3,7 @@ import ScrambleText from "../components/ScrambleText.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { GITHUB, REPO, STACK } from "../data/portfolio.js";
 import { useI18n } from "../i18n/index.jsx";
+import { useSession } from "../lib/auth.js";
 import { useReducedMotion } from "../lib/hooks.js";
 
 const Arrow = () => (
@@ -19,6 +20,7 @@ const POINTS = ["anon", "export", "public", "langs"];
 export default function Landing() {
   const { t } = useI18n();
   const reduced = useReducedMotion();
+  const session = useSession();
   const toHow = () => {
     const el = document.getElementById("how");
     if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -27,7 +29,11 @@ export default function Landing() {
   return (
     <>
       <div className="top">
-        <a className="top-link" href="#/login">{t("plat.nav.signIn")}</a>
+        {session ? (
+          <a className="top-link" href="#/my">{t("plat.nav.my")}</a>
+        ) : (
+          <a className="top-link" href="#/login">{t("plat.nav.signIn")}</a>
+        )}
         <LangSwitch />
         <ThemeToggle />
       </div>

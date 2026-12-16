@@ -1520,3 +1520,37 @@ fieldset.p-card {
 .add-opt {
   padding-left: 0;
 }
+.opt-mark.ghost {
+  border-style: dashed;
+  opacity: 0.55;
+}
+.opt-add-btn {
+  flex: 1;
+  text-align: left;
+  padding: 10px 13px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.opt-add-btn:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.opt-add-btn span {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.opt-add::after {
+  content: "";
+  width: 32px;
+  flex: none;
+}
+.opt-mark.ghost {
+  border-style: solid;
+  border-color: var(--line);
+  opacity: 1;
+}

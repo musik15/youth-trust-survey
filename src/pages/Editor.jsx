@@ -174,11 +174,16 @@ export default function Editor({ id }) {
                         )}
                       </li>
                     ))}
+                    {!locked && q.options.length < 12 && (
+                      <li className="opt-row opt-add">
+                        <span className={`opt-mark ${q.type} ghost`} aria-hidden="true" />
+                        <button type="button" className="opt-add-btn" onClick={() => addOption(q.key)}>
+                          <span aria-hidden="true">+</span> {t("plat.edit.addOption")}
+                        </button>
+                      </li>
+                    )}
                   </ul>
-                  {!locked && q.options.length < 12 && (
-                    <button type="button" className="p-link add-opt" onClick={() => addOption(q.key)}>{t("plat.edit.addOption")}</button>
-                  )}
-                  <small>{t("plat.edit.optionsHint", { kind: t(`plat.edit.kind.${q.type}`) })}</small>
+                  <small>{t("plat.edit.optionsHint")}</small>
                 </div>
               )}
               <label className="p-check">
