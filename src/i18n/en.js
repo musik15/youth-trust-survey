@@ -176,6 +176,11 @@ export default {
       addOption: "Add an option",
       removeOption: "Remove option",
       qType: "Question type",
+      quick: "Ask about the person (the answers become columns in the CSV, so you can chart them):",
+      tpl: {
+        age: { label: "+ Age group", text: "How old are you?", options: "Under 18|18-24|25-34|35-44|45 or older" },
+        gender: { label: "+ Gender", text: "What is your gender?", options: "Female|Male|Prefer not to say" },
+      },
       typeHint: { scale: "People rate from 1 (disagree) to 5 (agree).", single: "People can choose only ONE of the options below.", multi: "People can choose SEVERAL of the options below." },
       required: "Required",
       remove: "Remove question",
