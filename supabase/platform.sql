@@ -291,7 +291,7 @@ begin
 end;
 $$;
 
--- Every answer of one of your surveys, for the CSV download (the newest 10000).
+-- Every answer of one of your surveys, for comparing groups on the results page (the newest 10000).
 create or replace function public.survey_export(p_slug text)
 returns jsonb
 language plpgsql

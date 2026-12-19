@@ -966,6 +966,20 @@ textarea::placeholder {
 .p-field textarea {
   resize: vertical;
 }
+.p-field select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.p-field select:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
 .p-field input:focus,
 .p-field textarea:focus,
 .copy-row input:focus {
@@ -1154,6 +1168,80 @@ fieldset.p-card {
 .b-val span {
   color: var(--muted);
   margin-left: 4px;
+}
+
+.bk-groups {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-groups li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.bk-groups li span {
+  color: var(--muted);
+}
+.bk-groups li.off {
+  border-style: dashed;
+  opacity: 0.75;
+}
+.bk-scroll {
+  overflow-x: auto;
+}
+.bk-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 15px;
+}
+.bk-table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0 10px 0 0;
+  min-width: 90px;
+  overflow-wrap: anywhere;
+}
+.bk-table thead th {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.bk-table td {
+  padding: 0 6px 0 0;
+  min-width: 96px;
+}
+.bk-cell {
+  display: block;
+  position: relative;
+  height: 30px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  overflow: hidden;
+}
+.bk-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, var(--g2a), var(--brand));
+  opacity: 0.35;
+}
+.bk-cell span {
+  position: relative;
+  display: block;
+  line-height: 30px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {

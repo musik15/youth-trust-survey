@@ -13,7 +13,7 @@ const Arrow = () => (
 );
 
 const STEPS = ["build", "share", "watch"];
-const POINTS = ["anon", "export", "public", "langs"];
+const POINTS = ["anon", "compare", "public", "langs"];
 
 // The home page of the survey platform. Survey links (#/s/<code>) open the survey directly,
 // so this page is only the front door.

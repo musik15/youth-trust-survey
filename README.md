@@ -1,7 +1,7 @@
 # Surveys: a small survey platform
 
 Anyone can sign up, build a survey (scale 1-5, one choice, several choices), share a link and watch the answers come in
-as charts, or download them as CSV. Respondents need no account and answers are anonymous. Built with React, Vite and
+as charts and comparisons between groups (for example by age or gender). Respondents need no account and answers are anonymous. Built with React, Vite and
 **Supabase (PostgreSQL)**, in English / Russian / Kazakh. See "Survey platform" below.
 
 The repository also contains the political science course survey that the platform grew out of. It is an ordinary
@@ -93,7 +93,7 @@ build a survey from three question types (scale 1-5, one choice, several choices
 | `/login`, `/signup` | everyone | sign in / create an account |
 | `/my` | signed in | your surveys |
 | `/my/new`, `/my/<id>/edit` | signed in | the survey builder |
-| `/my/<id>` | the owner | link, publish/close, public results switch, charts per question, CSV download, delete |
+| `/my/<id>` | the owner | link, publish/close, public results switch, charts per question, comparison of groups, delete |
 | `/s/<code>` | anyone with the link | answer the survey (no account needed) |
 | `/s/<code>/results` | anyone, if the owner allows | public totals |
 
@@ -123,12 +123,12 @@ Everything is lost when you stop it.
 ### Rules and privacy
 
 - All access goes through database functions; the tables themselves are closed to the public key. Answers are saved **without
-  the user id and without any IP address**; the owner sees only totals and the anonymous rows in the CSV.
+  the user id and without any IP address**; the owner sees only totals and group comparisons. There is no file download.
 - Questions are locked after the first answer (otherwise the answers would no longer match the questions).
   The title and description can still be changed.
 - Public results show only when the owner allows it, the survey is open or closed (not a draft) and at least 5 people answered.
-- Limits: 20 surveys per account, 30 questions per survey, 2-12 options per list question, CSV of the newest 10 000 answers.
-- The CSV neutralises cells that start with `=`, `+`, `-` or `@`, so opening it in Excel cannot run a formula.
+- Limits: 20 surveys per account, 30 questions per survey, 2-12 options per list question, group comparisons use the newest 10 000 answers.
+- Group comparison: the owner picks one single-choice question (age, gender, ...) and sees every other question split by its answers (average for a scale, share per option otherwise). A group with fewer than 5 people is hidden. It is computed in the browser from `survey_export`, so no extra SQL is needed.
 
 ## Save answers to Google Sheets (alternative)
 
@@ -160,7 +160,7 @@ src/
   i18n/                    en.js, ru.js, kk.js + provider (a test checks that all three match)
   lib/scores.js            indexes, histogram bins, percentiles
   lib/api.js               course survey: saves answers and reads aggregates (Supabase, Apps Script or demo data)
-  lib/platform.js, auth.js, router.js, csv.js   survey platform: RPC calls, sign-in, hash routes, CSV export
+  lib/platform.js, auth.js, router.js, breakdown.js   survey platform: RPC calls, sign-in, hash routes, group comparison
   pages/                   Landing, AuthPage, Dashboard, Editor, Manage, ResultsPage, Take
   Root.jsx                 chooses the page from the address
   data/portfolio.js        projects shown on the landing page

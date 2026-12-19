@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 //   #/login, #/signup  sign in, create an account
 //   #/my               my surveys
 //   #/my/new           new survey
-//   #/my/<id>          one of my surveys: link, status, results, CSV
+//   #/my/<id>          one of my surveys: link, status, results, compare groups
 //   #/my/<id>/edit     edit it
 //   #/s/<slug>         answer a survey
 //   #/s/<slug>/results public results

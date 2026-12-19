@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseHash } from "./router.js";
-import { fileSafe, surveyToCsv } from "./csv.js";
 
 describe("parseHash", () => {
   it.each([
@@ -21,38 +20,6 @@ describe("parseHash", () => {
     ["#/s", { name: "notfound" }],
     ["#/my/x/y", { name: "notfound" }],
   ])("%j", (hash, route) => expect(parseHash(hash)).toEqual(route));
-});
-
-describe("surveyToCsv", () => {
-  const exp = {
-    questions: [
-      { id: "q1", type: "scale", text: "I trust the university" },
-      { id: "q2", type: "single", text: 'Pick "one", please' },
-      { id: "q3", type: "multi", text: "Clubs" },
-    ],
-    rows: [
-      { id: 1, created_at: "2026-12-15T10:00:00Z", answers: { q1: 4, q2: "Bus, fast", q3: ["Chess", "Music"] } },
-      { id: 2, created_at: "2026-12-15T11:00:00Z", answers: { q1: 2, q2: "=HYPERLINK(1)" } },
-    ],
-  };
-  const csv = surveyToCsv(exp);
-  const lines = csv.replace("﻿", "").trim().split("\r\n");
-
-  it("starts with a BOM so Excel reads UTF-8", () => expect(csv.charCodeAt(0)).toBe(0xfeff));
-  it("has a header and one line per response", () => {
-    expect(lines).toHaveLength(3);
-    expect(lines[0]).toBe('response_id,submitted_at,Q1: I trust the university,"Q2: Pick ""one"", please",Q3: Clubs');
-  });
-  it("quotes commas and joins several choices", () => {
-    expect(lines[1]).toBe('1,2026-12-15T10:00:00Z,4,"Bus, fast","Chess; Music"');
-  });
-  it("leaves skipped questions empty and neutralises formulas", () => {
-    expect(lines[2]).toBe("2,2026-12-15T11:00:00Z,2,'=HYPERLINK(1),");
-  });
-  it("makes a safe file name", () => {
-    expect(fileSafe('Мой опрос: "кампус" / 2026')).toBe("Мой-опрос-кампус-2026");
-    expect(fileSafe("///")).toBe("survey");
-  });
 });
 
 // ---- auth and RPC calls with a fake fetch ----

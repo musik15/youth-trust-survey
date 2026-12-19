@@ -1,8 +1,8 @@
 import { useState } from "react";
 import PlatShell, { errorText, useRequireSession } from "../components/PlatShell.jsx";
+import Breakdown from "../components/Breakdown.jsx";
 import ResultsView from "../components/ResultsView.jsx";
 import { useI18n } from "../i18n/index.jsx";
-import { downloadText, fileSafe, surveyToCsv } from "../lib/csv.js";
 import { copyText, useLoad } from "../lib/hooks.js";
 import { api } from "../lib/platform.js";
 import { navigate, resultsLink, surveyLink } from "../lib/router.js";
@@ -66,10 +66,6 @@ export default function Manage({ id }) {
     }
     reload();
   });
-  const download = () => run(async () => {
-    const exp = await api.exportSurvey(s.slug);
-    downloadText(`${fileSafe(s.title)}.csv`, surveyToCsv(exp));
-  });
   const remove = () => {
     if (!window.confirm(t("plat.manage.deleteAsk"))) return;
     run(async () => {
@@ -131,13 +127,11 @@ export default function Manage({ id }) {
 
           {actionError && <p className="err" role="alert">{actionError}</p>}
 
-          <div className="p-head slim">
-            <h2 className="p-sub">{t("plat.results.title")}</h2>
-            {s.responses > 0 && <button type="button" className="p-btn" disabled={busy} onClick={download}>{t("plat.manage.download")}</button>}
-          </div>
+          <h2 className="p-sub">{t("plat.results.title")}</h2>
           {s.responses === 0 && <div className="p-card"><p className="muted">{t("plat.manage.noAnswers")}</p></div>}
           {res.data && <ResultsView data={res.data} />}
           {res.error && <p className="err" role="alert">{errorText(t, res.error)}</p>}
+          {s.responses > 0 && <Breakdown slug={s.slug} count={s.responses} />}
 
           <div className="p-actions end">
             <button type="button" className="p-link danger" disabled={busy} onClick={remove}>{t("plat.manage.delete")}</button>
