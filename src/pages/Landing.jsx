@@ -85,16 +85,6 @@ export default function Landing() {
           </ul>
         </section>
 
-        <section className="land-section" aria-labelledby="case-title">
-          <article className="land-card featured">
-            <span className="land-tag live">{t("land.case.tag")}</span>
-            <h2 id="case-title" className="land-h3">{t("land.case.title")}</h2>
-            <p>{t("land.case.text")}</p>
-            <div className="land-links">
-              <a className="p-btn primary" href="#/youth-trust">{t("land.case.cta")}</a>
-            </div>
-          </article>
-        </section>
 
         <section className="land-band">
           <h2>{t("land.bandTitle")}</h2>

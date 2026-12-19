@@ -103,12 +103,6 @@ export default {
       public: { title: "Honest public results", text: "A public results page appears only when you allow it and at least 5 people have answered." },
       langs: { title: "English, Russian, Kazakh", text: "The whole site switches language in one click. It works on phones and in light or dark mode." },
     },
-    case: {
-      tag: "Real use",
-      title: "Young people and public trust",
-      text: "The platform grew out of a political science study of how young people see public institutions. The original questionnaire, with indirect questions and a live results page, is still open.",
-      cta: "Take the survey",
-    },
     bandTitle: "Need to ask people something?",
     bandText: "Make a survey in a minute and send the link. You see the charts as the answers come in.",
     about: {

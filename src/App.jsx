@@ -45,6 +45,11 @@ function download(blob, name) {
 
 export default function App() {
   const { t, lang } = useI18n();
+  useEffect(() => {
+    const before = document.title;
+    document.title = "Young People and Public Life: Survey";
+    return () => { document.title = before; };
+  }, []);
   const steps = useMemo(buildSteps, []);
   const total = steps.length - 2; // questions only: without intro and results
   const [i, setI] = useState(0);

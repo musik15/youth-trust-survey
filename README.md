@@ -1,11 +1,13 @@
-# Young People and Public Life: survey
+# Surveys: a small survey platform
 
-A short anonymous survey about young people's trust in political institutions, built with React and Vite.
-One question per screen, a glowing gradient card, English / Russian / Kazakh, and a results page where
-each respondent sees how they compare with everyone else. Answers are saved in a **Supabase (PostgreSQL)** database
-(a Google Sheet through Apps Script also works) and turn into tables with ready-made SQL queries or one Python script.
+Anyone can sign up, build a survey (scale 1-5, one choice, several choices), share a link and watch the answers come in
+as charts, or download them as CSV. Respondents need no account and answers are anonymous. Built with React, Vite and
+**Supabase (PostgreSQL)**, in English / Russian / Kazakh. See "Survey platform" below.
 
-## What respondents get
+The repository also contains the political science course survey that the platform grew out of. It is an ordinary
+questionnaire with its own results page, kept at `#/youth-trust` and not linked from the home page.
+
+## The course survey (`#/youth-trust`): what respondents get
 
 - **Results page** after the last question: a trust-in-institutions score and a civic-engagement score (1-5),
   a histogram with their position, "about X% of respondents scored lower", and for each value statement
@@ -81,13 +83,13 @@ paused; your data stays, and you resume it from the dashboard.
 
 ## Survey platform: anyone can make their own survey
 
-Besides the course survey (the home page), the site is a small survey platform. People sign up with e-mail and password,
+The home page is the survey platform. People sign up with e-mail and password,
 build a survey from three question types (scale 1-5, one choice, several choices), share the link and watch the answers.
 
 | Address (after `#`) | Who | What |
 |---|---|---|
-| (empty) | everyone | the portfolio landing page |
-| `/youth-trust` | everyone | the political science course survey (the original questionnaire) |
+| (empty) | everyone | the landing page |
+| `/youth-trust` | anyone with the link | the political science course survey (not linked from the home page) |
 | `/login`, `/signup` | everyone | sign in / create an account |
 | `/my` | signed in | your surveys |
 | `/my/new`, `/my/<id>/edit` | signed in | the survey builder |
@@ -97,8 +99,9 @@ build a survey from three question types (scale 1-5, one choice, several choices
 
 ### The landing page
 
-The home page is a portfolio page. Its projects are listed in `src/data/portfolio.js` (order, status, technologies, links);
-their texts are in `src/i18n/*.js` under `land`. Links to surveys (`#/s/<code>`) open the survey directly.
+The home page explains the product (hero, three steps, why it is safe for respondents, a call to action) and ends with a short
+"Built by" block whose links are in `src/data/portfolio.js`. Texts are in `src/i18n/*.js` under `land`.
+Links to surveys (`#/s/<code>`) open the survey directly.
 
 ### Set it up (once, in addition to the steps above)
 
