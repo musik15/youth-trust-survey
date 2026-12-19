@@ -174,6 +174,7 @@ export default {
       tpl: {
         age: { label: "+ Age group", text: "How old are you?", options: "Under 18|18-24|25-34|35-44|45 or older" },
         gender: { label: "+ Gender", text: "What is your gender?", options: "Female|Male|Prefer not to say" },
+        work: { label: "+ Occupation", text: "What do you do?", options: "Study|Work|Study and work|Something else" },
       },
       typeHint: { scale: "People rate from 1 (disagree) to 5 (agree).", single: "People can choose only ONE of the options below.", multi: "People can choose SEVERAL of the options below." },
       required: "Required",
@@ -216,6 +217,19 @@ export default {
       answered: "{n} answered",
       mean: "average {m}",
       people: "{n} answers",
+    },
+    summary: {
+      title: "Who answered",
+      help: "How many people chose each option in your one-answer questions, for example age and gender.",
+      people: "People",
+      share: "Share",
+      answered: "{n} answered",
+      crossTitle: "Cross table",
+      crossHelp: "How many people are in each pair of groups, for example by age and gender. Only people who answered both questions are counted.",
+      rows: "Rows",
+      cols: "Columns",
+      total: "Total",
+      noPairs: "Nobody has answered both of these questions yet.",
     },
     breakdown: {
       title: "Compare groups",

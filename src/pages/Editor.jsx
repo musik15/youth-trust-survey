@@ -55,7 +55,7 @@ export default function Editor({ id }) {
   const addTemplate = (kind) =>
     setQuestions((qs) => [
       ...qs,
-      { key: ++seq, type: "single", text: t(`plat.edit.tpl.${kind}.text`), options: t(`plat.edit.tpl.${kind}.options`).split("|"), required: false },
+      { key: ++seq, type: "single", text: t(`plat.edit.tpl.${kind}.text`), options: t(`plat.edit.tpl.${kind}.options`).split("|"), required: true },
     ]);
   const setOption = (key, j, value) =>
     setQuestions((qs) => qs.map((q) => (q.key === key ? { ...q, options: q.options.map((o, k) => (k === j ? value : o)) } : q)));
@@ -212,7 +212,7 @@ export default function Editor({ id }) {
             <>
               <p className="muted small q-quick">{t("plat.edit.quick")}</p>
               <div className="add-row">
-                {["age", "gender"].map((kind) => (
+                {["age", "gender", "work"].map((kind) => (
                   <button type="button" className="p-btn" key={kind} onClick={() => addTemplate(kind)}>
                     {t(`plat.edit.tpl.${kind}.label`)}
                   </button>

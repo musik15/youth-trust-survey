@@ -36,3 +36,36 @@ export function breakdown(exp, splitId, minN = MIN_GROUP) {
     }));
   return { split: { id: split.id, text: split.text }, groups: heads, questions };
 }
+
+const pct = (c, total) => (total ? Math.round((c / total) * 100) : 0);
+
+// Who answered: for every single-choice question, how many people chose each option. Options nobody chose are left out.
+export function profile(exp) {
+  return splittable(exp.questions).map((q) => {
+    const given = exp.rows.map((r) => r.answers[q.id]).filter((v) => v != null);
+    const total = given.length;
+    const rows = q.options
+      .map((label) => ({ label, count: given.filter((v) => v === label).length }))
+      .filter((r) => r.count > 0)
+      .map((r) => ({ ...r, pct: pct(r.count, total) }));
+    return { id: q.id, text: q.text, total, rows };
+  });
+}
+
+// Counts of people by two single-choice questions (for example age x gender), with totals.
+// Only people who answered both questions are counted; options nobody chose are left out.
+export function crosstab(exp, rowId, colId) {
+  const rq = exp.questions.find((q) => q.id === rowId);
+  const cq = exp.questions.find((q) => q.id === colId);
+  if (!rq || !cq || rowId === colId) return null;
+  const pairs = exp.rows
+    .map((r) => [r.answers[rowId], r.answers[colId]])
+    .filter(([a, b]) => a != null && b != null);
+  const count = (a, b) => pairs.filter((p) => p[0] === a && p[1] === b).length;
+  const rowLabels = rq.options.filter((a) => pairs.some((p) => p[0] === a));
+  const colLabels = cq.options.filter((b) => pairs.some((p) => p[1] === b));
+  const cells = rowLabels.map((a) => colLabels.map((b) => count(a, b)));
+  const rowTotals = cells.map((r) => r.reduce((x, y) => x + y, 0));
+  const colTotals = colLabels.map((_, ci) => cells.reduce((x, r) => x + r[ci], 0));
+  return { rowText: rq.text, colText: cq.text, rowLabels, colLabels, cells, rowTotals, colTotals, total: pairs.length };
+}

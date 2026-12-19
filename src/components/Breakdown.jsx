@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Summary from "./Summary.jsx";
 import { errorText } from "./PlatShell.jsx";
 import { useI18n } from "../i18n/index.jsx";
 import { MIN_GROUP, breakdown, splittable } from "../lib/breakdown.js";
@@ -50,6 +51,7 @@ function ChoiceTable({ q, groups, t }) {
                     {c ? (
                       <span className="bk-cell" style={{ "--w": `${c.shares[oi]}%` }}>
                         <span>{c.shares[oi]}%</span>
+                        <i>{c.counts[oi]}</i>
                       </span>
                     ) : (
                       <span className="muted">–</span>
@@ -78,14 +80,18 @@ export default function Breakdown({ slug, count }) {
   if (!data) return null;
   if (!result || data.questions.length < 2) {
     return (
-      <section className="p-card">
-        <h2 className="p-sub tight">{t("plat.breakdown.title")}</h2>
-        <p className="muted">{t("plat.breakdown.needSingle")}</p>
-      </section>
+      <>
+        <Summary data={data} />
+        <section className="p-card">
+          <h2 className="p-sub tight">{t("plat.breakdown.title")}</h2>
+          <p className="muted">{t("plat.breakdown.needSingle")}</p>
+        </section>
+      </>
     );
   }
   return (
     <>
+      <Summary data={data} />
       <section className="p-card">
         <h2 className="p-sub tight">{t("plat.breakdown.title")}</h2>
         <p className="muted small">{t("plat.breakdown.help", { min: MIN_GROUP })}</p>

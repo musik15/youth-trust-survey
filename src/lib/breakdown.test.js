@@ -61,3 +61,31 @@ describe("breakdown", () => {
     expect(splittable(questions).map((q) => q.id)).toEqual(["g", "s"]);
   });
 });
+
+import { crosstab, profile } from "./breakdown.js";
+
+describe("profile", () => {
+  it("counts people per option of every single-choice question and skips empty options", () => {
+    const p = profile({ questions: [...questions, { id: "z", type: "single", text: "Empty", options: ["x", "y"] }], rows });
+    expect(p.map((q) => q.id)).toEqual(["g", "s", "z"]);
+    expect(p[0]).toEqual({ id: "g", text: "Gender", total: 11, rows: [{ label: "Female", count: 5, pct: 45 }, { label: "Male", count: 6, pct: 55 }] });
+    expect(p[1].rows).toEqual([{ label: "Bus", count: 5, pct: 83 }, { label: "Walk", count: 1, pct: 17 }]);
+    expect(p[2]).toEqual({ id: "z", text: "Empty", total: 0, rows: [] });
+  });
+});
+
+describe("crosstab", () => {
+  const x = crosstab({ questions, rows }, "g", "s");
+  it("counts people who answered both questions, with totals", () => {
+    expect(x.rowLabels).toEqual(["Female", "Male"]);
+    expect(x.colLabels).toEqual(["Bus", "Walk"]);
+    expect(x.cells).toEqual([[5, 0], [0, 1]]);
+    expect(x.rowTotals).toEqual([5, 1]);
+    expect(x.colTotals).toEqual([5, 1]);
+    expect(x.total).toBe(6);
+  });
+  it("needs two different questions", () => {
+    expect(crosstab({ questions, rows }, "g", "g")).toBeNull();
+    expect(crosstab({ questions, rows }, "g", "nope")).toBeNull();
+  });
+});

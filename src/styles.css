@@ -1243,6 +1243,72 @@ fieldset.p-card {
   padding: 0 10px;
   font-variant-numeric: tabular-nums;
 }
+.bk-cell i {
+  position: absolute;
+  inset: 0 10px 0 auto;
+  line-height: 30px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sum-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.sum-table th,
+.sum-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.sum-table thead th {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sum-table .c-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.sum-table tbody th[scope="row"],
+.sum-table tfoot th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.sum-table .sum-head th {
+  padding-top: 18px;
+  font-size: 16px;
+  border-bottom: 2px solid var(--line);
+}
+.sum-table .sum-head .muted {
+  font-weight: 400;
+  font-size: 14px;
+}
+.sum-table .zero {
+  color: var(--muted);
+}
+.sum-table .total {
+  font-weight: 700;
+}
+.sum-table tfoot th,
+.sum-table tfoot td {
+  border-bottom: 0;
+  border-top: 2px solid var(--line);
+}
+.sum-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+@media (max-width: 640px) {
+  .sum-pick {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media (max-width: 640px) {
   .plat-user {
