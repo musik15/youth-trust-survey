@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import ChartMaker from "./ChartMaker.jsx";
 import Summary from "./Summary.jsx";
 import { errorText } from "./PlatShell.jsx";
 import { useI18n } from "../i18n/index.jsx";
@@ -112,6 +113,8 @@ function Compare({ data }) {
         </div>
       </section>
 
+      <ChartMaker data={data} linked={linked} sels={sels} names={groups.map((g) => g.name)} />
+
       <div className="results-list">
         {result.questions.map((q) => (
           <section className="p-card q-result" key={q.id}>
@@ -138,10 +141,13 @@ export default function Breakdown({ slug, count }) {
       {defaultLinked(data.questions).length ? (
         <Compare key={slug} data={data} />
       ) : (
-        <section className="p-card">
-          <h2 className="p-sub tight">{t("plat.breakdown.title")}</h2>
-          <p className="muted">{t("plat.breakdown.needSingle")}</p>
-        </section>
+        <>
+          <ChartMaker data={data} />
+          <section className="p-card">
+            <h2 className="p-sub tight">{t("plat.breakdown.title")}</h2>
+            <p className="muted">{t("plat.breakdown.needSingle")}</p>
+          </section>
+        </>
       )}
     </>
   );

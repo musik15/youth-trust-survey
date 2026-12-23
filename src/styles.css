@@ -1823,3 +1823,19 @@ fieldset.p-card {
 .done-actions .chip.on:hover {
   background: #f1f0ff;
 }
+
+.ch-open {
+  margin: 0 0 14px;
+}
+.ch-box {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.ch-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

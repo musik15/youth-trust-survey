@@ -94,3 +94,30 @@ describe("crosstab", () => {
     expect(crosstab({ questions, rows }, "g", "nope")).toBeNull();
   });
 });
+
+import { chartData, pieFits } from "./breakdown.js";
+
+describe("chartData", () => {
+  it("covers everyone when there are no groups", () => {
+    const d = chartData(exp, "g");
+    expect(d.series).toEqual([{ index: 0, answered: 11, counts: [5, 6], shares: [45, 55], mean: null }]);
+  });
+  it("gives the distribution and the mean of a scale per group", () => {
+    const d = chartData(exp, "a", [{ g: ["Female"] }, { g: ["Male"] }]);
+    expect(d.options).toEqual([1, 2, 3, 4, 5]);
+    expect(d.series[0].counts).toEqual([0, 0, 1, 3, 1]);
+    expect(d.series[1].counts).toEqual([1, 3, 1, 0, 1]);
+    expect(d.series[1].mean).toBeCloseTo(2.5, 5);
+  });
+  it("never returns a small group", () => {
+    const d = chartData({ questions, rows: rows.slice(0, 7) }, "a", [{ g: ["Male"] }, { g: ["Female"] }]);
+    expect(d.hidden).toEqual([0]);
+    expect(d.series.map((s) => s.index)).toEqual([1]);
+  });
+  it("allows a pie only for parts of a whole", () => {
+    expect(pieFits(chartData(exp, "g"))).toBe(true);
+    expect(pieFits(chartData(exp, "a"))).toBe(true);
+    expect(pieFits(chartData(exp, "c"))).toBe(false);
+    expect(chartData(exp, "nope")).toBeNull();
+  });
+});

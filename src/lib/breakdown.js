@@ -92,3 +92,32 @@ export function crosstab(exp, rowId, colId) {
   const colTotals = colLabels.map((_, ci) => cells.reduce((x, r) => x + r[ci], 0));
   return { rowText: rq.text, colText: cq.text, rowLabels, colLabels, cells, rowTotals, colTotals, total: pairs.length };
 }
+
+// Data for one chart: the answers to one question, for everyone (sels = null) or for each group.
+// Groups under the minimum come back in `hidden` by index and are never drawn.
+export function chartData(exp, questionId, sels = null, minN = MIN_GROUP) {
+  const q = exp.questions.find((x) => x.id === questionId);
+  if (!q) return null;
+  const options = q.type === "scale" ? [1, 2, 3, 4, 5] : q.options;
+  const hidden = [];
+  const series = [];
+  (sels || [null]).forEach((sel, index) => {
+    const people = sel ? exp.rows.filter((r) => matches(r, sel)) : exp.rows;
+    if (sel && people.length < minN) return hidden.push(index);
+    const given = people.map((r) => r.answers[q.id]).filter((v) => v != null).map((v) => (q.type === "scale" ? Number(v) : v));
+    if (!given.length) return;
+    const counts = options.map((o) => given.filter((v) => (Array.isArray(v) ? v.includes(o) : v === o)).length);
+    series.push({
+      index,
+      answered: given.length,
+      counts,
+      shares: counts.map((c) => pct(c, given.length)),
+      mean: q.type === "scale" ? given.reduce((x, y) => x + y, 0) / given.length : null,
+    });
+  });
+  return { id: q.id, type: q.type, text: q.text, options, series, hidden };
+}
+
+export const MAX_SLICES = 6;
+// A pie needs parts of one whole, so not for "several answers"; too many slices cannot be read either.
+export const pieFits = (d) => d.type !== "multi" && d.options.length <= MAX_SLICES;
