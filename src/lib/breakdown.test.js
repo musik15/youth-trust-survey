@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_GROUP, breakdown, splittable } from "./breakdown.js";
+import { MIN_GROUP, compareGroups, defaultLinked, groupName, splittable, suggestGroups } from "./breakdown.js";
 
 const questions = [
   { id: "a", type: "scale", text: "I like it", options: null },
@@ -16,48 +16,53 @@ const rows = [
 ];
 const exp = { questions, rows };
 
-describe("breakdown", () => {
-  const r = breakdown(exp, "g");
-  it("lists one group per option with its size", () => {
-    expect(r.groups).toEqual([
-      { label: "Female", n: 5, shown: true },
-      { label: "Male", n: 6, shown: true },
-    ]);
-  });
-  it("leaves the grouping question out and keeps the order of the rest", () => {
+describe("compareGroups", () => {
+  const F = { g: ["Female"] };
+  const M = { g: ["Male"] };
+  const r = compareGroups(exp, ["g"], [F, M]);
+  it("counts the people in each group and leaves the linked questions out", () => {
+    expect(r.groups).toEqual([{ n: 5, shown: true }, { n: 6, shown: true }]);
     expect(r.questions.map((q) => q.id)).toEqual(["a", "c", "s"]);
   });
-  it("gives the mean of a scale question in each group", () => {
+  it("gives means for scales, counts and shares of those who answered for choices", () => {
     expect(r.questions[0].cells[0].mean).toBeCloseTo(4, 5);
     expect(r.questions[0].cells[1].mean).toBeCloseTo(15 / 6, 5);
-    expect(r.questions[0].cells[1].answered).toBe(6);
+    expect(r.questions[1].cells[1]).toEqual({ answered: 5, counts: [2, 5], shares: [40, 100] });
+    expect(r.questions[2].cells[1]).toEqual({ answered: 1, counts: [0, 1], shares: [0, 100] });
   });
-  it("counts several choices and shares of the people who answered", () => {
-    const c = r.questions[1];
-    expect(c.cells[0]).toMatchObject({ answered: 5, counts: [5, 0], shares: [100, 0] });
-    expect(c.cells[1]).toMatchObject({ answered: 5, counts: [2, 5], shares: [40, 100] });
-  });
-  it("ignores people who skipped a question", () => {
-    expect(r.questions[2].cells[1]).toMatchObject({ answered: 1, counts: [0, 1] });
+  it("joins conditions with AND between questions and OR inside one", () => {
+    const x = compareGroups(exp, ["g", "s"], [{ g: ["Female"], s: ["Bus"] }, { g: ["Male"], s: ["Bus"] }, { g: ["Female", "Male"], s: [] }, {}], 1);
+    expect(x.groups.map((g) => g.n)).toEqual([5, 0, 11, 12]);
+    expect(x.questions.map((q) => q.id)).toEqual(["a", "c"]);
   });
   it("hides a group smaller than the minimum", () => {
-    const small = breakdown({ questions, rows: rows.slice(0, 7) }, "g"); // 5 women, 2 men
-    expect(small.groups[1]).toEqual({ label: "Male", n: 2, shown: false });
-    expect(small.questions.every((q) => q.cells[1] === null)).toBe(true);
-    expect(small.questions[0].cells[0]).not.toBeNull();
+    const small = compareGroups({ questions, rows: rows.slice(0, 7) }, ["g"], [F, M]);
+    expect(small.groups[1]).toEqual({ n: 2, shown: false });
+    expect(small.questions.every((q) => q.cells[1] === null && q.cells[0] !== null)).toBe(true);
     expect(MIN_GROUP).toBe(5);
-  });
-  it("leaves out options nobody chose", () => {
-    const one = breakdown({ questions, rows: rows.filter((x) => x.answers.g !== "Male") }, "g");
-    expect(one.groups.map((g) => g.label)).toEqual(["Female"]);
-    expect(one.questions[0].cells).toHaveLength(1);
   });
   it("rounds shares half up", () => {
     const eight = Array.from({ length: 8 }, (_, i) => row("Female", 3, i < 1 ? ["Chess"] : ["Music"]));
-    expect(breakdown({ questions, rows: eight }, "g").questions[1].cells[0].shares).toEqual([13, 88]); // 12.5 and 87.5
+    expect(compareGroups({ questions, rows: eight }, ["g"], [F]).questions[1].cells[0].shares).toEqual([13, 88]);
   });
-  it("returns null for an unknown question and lists the single-choice ones", () => {
-    expect(breakdown(exp, "nope")).toBeNull();
+});
+
+describe("groups", () => {
+  it("suggests the biggest combinations in option order", () => {
+    expect(suggestGroups(exp, ["g"])).toEqual([{ g: ["Female"] }, { g: ["Male"] }]);
+    expect(suggestGroups(exp, ["g", "s"])).toEqual([{ g: ["Female"], s: ["Bus"] }, { g: ["Male"], s: ["Walk"] }]);
+    expect(suggestGroups(exp, ["g", "s"], 1)).toEqual([{ g: ["Female"], s: ["Bus"] }]);
+    expect(suggestGroups(exp, [])).toEqual([]);
+  });
+  it("names a group by its conditions", () => {
+    expect(groupName({ g: ["Female"], s: ["Bus", "Walk"] }, ["g", "s"], "Everyone")).toBe("Female · Bus, Walk");
+    expect(groupName({ g: [] }, ["g"], "Everyone")).toBe("Everyone");
+  });
+  it("links the last two single-choice questions but always leaves one to compare", () => {
+    expect(defaultLinked(questions)).toEqual(["g", "s"]);
+    expect(defaultLinked([questions[1], questions[3]])).toEqual(["s"]);
+    expect(defaultLinked([questions[1]])).toEqual([]);
+    expect(defaultLinked([questions[0], questions[2]])).toEqual([]);
     expect(splittable(questions).map((q) => q.id)).toEqual(["g", "s"]);
   });
 });

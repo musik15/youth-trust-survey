@@ -1,40 +1,63 @@
-// Compares how groups answer. Groups are the options of one single-choice question (age group, gender, ...).
-// A group with fewer than MIN_GROUP people is not shown, so nobody can be recognised from a tiny slice.
+// Compares how groups answer. A group is a set of conditions on single-choice questions, for example
+// gender = Female AND age = 21-24 or 25-34. Groups smaller than MIN_GROUP are not shown, so nobody can be
+// recognised from a tiny slice.
 export const MIN_GROUP = 5;
+export const MAX_GROUPS = 4; // one colour per group
+export const MAX_LINKED = 3;
 
 export const splittable = (questions) => questions.filter((q) => q.type === "single");
 
-// exp = { questions: [{ id, type, text, options }], rows: [{ answers: { [questionId]: value } }] } (the data of survey_export)
-export function breakdown(exp, splitId, minN = MIN_GROUP) {
-  const split = exp.questions.find((q) => q.id === splitId);
-  if (!split) return null;
-  const all = split.options.map((label) => ({ label, rows: [] }));
-  for (const row of exp.rows) {
-    const g = all.find((x) => x.label === row.answers[splitId]);
-    if (g) g.rows.push(row);
-  }
-  const groups = all.filter((g) => g.rows.length > 0); // an option nobody chose is not a group
-  const heads = groups.map((g) => ({ label: g.label, n: g.rows.length, shown: g.rows.length >= minN }));
+// The questions about the person usually come last, so the last two single-choice questions are linked at first.
+// At least one question is always left over to compare.
+export function defaultLinked(questions) {
+  const max = Math.min(2, questions.length - 1);
+  return max < 1 ? [] : splittable(questions).slice(-max).map((q) => q.id);
+}
 
+// sel = { [questionId]: ["Option", ...] }. No options picked for a question means any answer.
+const matches = (row, sel) => Object.entries(sel).every(([id, opts]) => !opts.length || opts.includes(row.answers[id]));
+
+export const groupName = (sel, linked, anyone) =>
+  linked.map((id) => (sel[id] || []).join(", ")).filter(Boolean).join(" · ") || anyone;
+
+// The biggest combinations of answers to the linked questions, in the order of the options.
+export function suggestGroups(exp, linked, max = MAX_GROUPS) {
+  const qs = linked.map((id) => exp.questions.find((q) => q.id === id)).filter(Boolean);
+  if (!qs.length) return [];
+  const combos = qs.reduce((acc, q) => acc.flatMap((sel) => q.options.map((o) => ({ ...sel, [q.id]: [o] }))), [{}]);
+  return combos
+    .map((sel, i) => ({ sel, i, n: exp.rows.filter((r) => matches(r, sel)).length }))
+    .filter((c) => c.n > 0)
+    .sort((x, y) => y.n - x.n || x.i - y.i)
+    .slice(0, max)
+    .sort((x, y) => x.i - y.i)
+    .map((c) => c.sel);
+}
+
+// exp = { questions: [{ id, type, text, options }], rows: [{ answers: { [questionId]: value } }] } (the data of survey_export)
+// Every question outside the linked ones, with one cell per group (null when the group is too small).
+export function compareGroups(exp, linked, sels, minN = MIN_GROUP) {
+  const members = sels.map((sel) => exp.rows.filter((r) => matches(r, sel)));
+  const groups = members.map((m) => ({ n: m.length, shown: m.length >= minN }));
   const questions = exp.questions
-    .filter((q) => q.id !== splitId)
+    .filter((q) => !linked.includes(q.id))
     .map((q) => ({
       id: q.id,
       type: q.type,
       text: q.text,
       options: q.options,
-      cells: groups.map((g, gi) => {
-        if (!heads[gi].shown) return null;
-        const given = g.rows.map((r) => r.answers[q.id]).filter((v) => v != null);
+      cells: members.map((m, gi) => {
+        if (!groups[gi].shown) return null;
+        const given = m.map((r) => r.answers[q.id]).filter((v) => v != null);
         const answered = given.length;
         if (q.type === "scale") {
-          return { answered, mean: answered ? given.reduce((a, b) => a + Number(b), 0) / answered : null };
+          return { answered, mean: answered ? given.reduce((x, y) => x + Number(y), 0) / answered : null };
         }
         const counts = q.options.map((o) => given.filter((v) => (Array.isArray(v) ? v.includes(o) : v === o)).length);
-        return { answered, counts, shares: counts.map((c) => (answered ? Math.round((c / answered) * 100) : 0)) };
+        return { answered, counts, shares: counts.map((c) => pct(c, answered)) };
       }),
     }));
-  return { split: { id: split.id, text: split.text }, groups: heads, questions };
+  return { groups, questions };
 }
 
 const pct = (c, total) => (total ? Math.round((c / total) * 100) : 0);

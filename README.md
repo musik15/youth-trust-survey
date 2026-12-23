@@ -129,7 +129,7 @@ Everything is lost when you stop it.
 - Public results show only when the owner allows it, the survey is open or closed (not a draft) and at least 5 people answered.
 - Limits: 20 surveys per account, 30 questions per survey, 2-12 options per list question, group comparisons use the newest 10 000 answers.
 - Tables on the results page: "Who answered" (people and share per option of every single-choice question) and a cross table of two such questions, for example age x gender, with totals. Counts are shown as they are.
-- Group comparison: the owner picks one single-choice question (age, gender, ...) and sees every other question split by its answers (average for a scale, share per option otherwise). A group with fewer than 5 people is hidden. It is computed in the browser from `survey_export`, so no extra SQL is needed.
+- Group comparison: the owner links up to three single-choice questions (gender, age, ...), builds up to four groups from their answers (for example women 18-20 and women 21 or older) and sees every other question as a chart with the groups side by side. A group with fewer than 5 people is hidden. It is computed in the browser from `survey_export`, so no extra SQL is needed.
 
 ## Save answers to Google Sheets (alternative)
 
